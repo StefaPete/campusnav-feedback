@@ -1,0 +1,44 @@
+name: Report a problem
+description: Something in AU Campus Navi is wrong or broken (map, room, route, search).
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping to improve AU Campus Navi (a prototype, not an official university service).
+        Please do not include personal information. Everything you write here is public.
+  - type: input
+    id: campus
+    attributes:
+      label: Campus
+      description: Filled in by the app's Feedback link; otherwise e.g. Mawson Lakes, City West, City East, Magill, Waite, Roseworthy.
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Building / room (optional)
+      placeholder: e.g. P Building, P2-43
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened, or what you suggest. For a problem, what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot (optional)
+      description: Drag an image into this box or paste it.
+  - type: input
+    id: app_state
+    attributes:
+      label: App link (map view, floor, route)
+      description: Filled in by the app's Feedback link.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Filled in by the app's Feedback link.

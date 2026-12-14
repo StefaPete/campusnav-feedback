@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AU Campus Navi – feedback</title>
+  <style>
+    body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0 auto; max-width: 860px; padding: 16px; color: #26231f; }
+    h1 { font-size: 22px; margin: 8px 0 4px; }
+    .muted { color: #6b665e; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; align-items: center; }
+    .bar a.btn { background: #d4007a; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 8px; }
+    .bar a.btn.alt { background: #4a4740; }
+    select { padding: 5px; }
+    ul { list-style: none; padding: 0; }
+    li { border-bottom: 1px solid #e4e1db; padding: 9px 0; display: flex; gap: 10px; align-items: baseline; }
+    .tag { font-size: 12px; padding: 1px 7px; border-radius: 10px; color: #fff; flex: none; }
+    .bug { background: #c62828; } .suggestion { background: #1565c0; } .other { background: #777; }
+    .state { font-size: 12px; flex: none; width: 52px; }
+    .open { color: #2e7d32; } .closed { color: #6b665e; }
+    a { color: #1565c0; }
+  </style>
+</head>
+<body>
+  <h1>AU Campus Navi – feedback</h1>
+  <p class="muted">Problems and suggestions for <a href="https://stefapete.github.io/campusnav/">AU Campus Navi</a> (prototype).
+    Submitting needs a free GitHub account. Everything here is public.</p>
+  <div class="bar">
+    <a class="btn" href="https://github.com/StefaPete/campusnav-feedback/issues/new?template=bug.yml">Report a problem</a>
+    <a class="btn alt" href="https://github.com/StefaPete/campusnav-feedback/issues/new?template=suggestion.yml">Suggest an improvement</a>
+    <label>Show <select id="filter">
+      <option value="all">all</option><option value="open">open</option><option value="closed">closed</option>
+    </select></label>
+  </div>
+  <p id="status" class="muted">Loading…</p>
+  <ul id="list"></ul>
+  <script>
+    // Read only: public GitHub REST API, no token (60 requests per hour per visitor).
+    const API = 'https://api.github.com/repos/StefaPete/campusnav-feedback/issues?state=all&per_page=100&sort=created&direction=desc';
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const kind = (i) => {
+      const l = i.labels.map((x) => x.name.toLowerCase());
+      if (l.includes('bug') || /^\[bug\]/i.test(i.title)) return 'bug';
+      if (l.includes('suggestion') || /^\[suggestion\]/i.test(i.title)) return 'suggestion';
+      return 'other';
+    };
+    let items = [];
+    const render = () => {
+      const f = document.getElementById('filter').value;
+      const shown = items.filter((i) => f === 'all' || i.state === f);
+      document.getElementById('list').innerHTML = shown.map((i) => `<li>
+        <span class="state ${i.state}">${i.state}</span><span class="tag ${kind(i)}">${kind(i)}</span>
+        <span><a href="${esc(i.html_url)}">${esc(i.title.replace(/^\[(bug|suggestion)\]\s*/i, '') || '(no title)')}</a>
+        <span class="muted"> #${i.number} · ${new Date(i.created_at).toLocaleDateString()}</span></span></li>`).join('');
+      document.getElementById('status').textContent = `${shown.length} of ${items.length} feedback items`;
+    };
+    document.getElementById('filter').onchange = render;
+    fetch(API, { headers: { Accept: 'application/vnd.github+json' } })
+      .then((r) => { if (!r.ok) throw new Error(`GitHub API ${r.status}`); return r.json(); })
+      .then((d) => { items = d.filter((i) => !i.pull_request); render(); })
+      .catch((e) => { document.getElementById('status').textContent = `Could not load the feedback list (${e.message}). See it on GitHub: `;
+        document.getElementById('status').insertAdjacentHTML('beforeend', '<a href="https://github.com/StefaPete/campusnav-feedback/issues?q=is%3Aissue">issues</a>'); });
+  </script>
+</body>
+</html>
