@@ -1,0 +1,18 @@
+# campusnav feedback Worker (workers.dev). No account id here: deploy with CLOUDFLARE_ACCOUNT_ID set in the shell.
+# Secrets (wrangler secret put, never in this file): TURNSTILE_SECRET, GITHUB_TOKEN.
+name = "campusnav-feedback"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+ALLOWED_ORIGINS = "https://stefapete.github.io"
+TURNSTILE_HOSTNAMES = "stefapete.github.io"
+TURNSTILE_ACTION = "campusnav_feedback"
+GITHUB_REPO = "StefaPete/campusnav-feedback"
+
+# rate limit: 5 submissions per IP per hour
+[[kv_namespaces]]
+binding = "RATE_KV"
+id = "4ef7026f6e81446384a0fba0c64aaee7"
